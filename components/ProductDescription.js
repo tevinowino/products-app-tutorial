@@ -22,6 +22,5 @@ export default function ProductDescription({product}) {
                   <p className="leading-relaxed text-gray-700">{product.description}</p>
                 </div>
               </article>
-        
     )
 }
