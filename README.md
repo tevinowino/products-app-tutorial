@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NairobiTech Store: Next.js Routing Starter
 
-## Getting Started
+A small electronics shop with 30 products. You will display them using components, then use Next.js routing to give each product its own page.
 
-First, run the development server:
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What is already here
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| File | What it does |
+| --- | --- |
+| `data/products.json` | 30 products (id, slug, name, brand, category, price, description, image, rating, stock, featured) |
+| `lib/products.js` | Helpers: `getAllProducts()`, `getProductBySlug(slug)`, `getCategories()`, `formatKES(amount)` |
+| `components/Navbar.js` | Example component, uses `<Link>` |
+| `app/layout.js` | Wraps every page with the Navbar and footer |
+| `app/page.js` | Home page (`/`) |
+| `app/globals.css` | Loads Tailwind CSS. Style elements with Tailwind utility classes |
+| `public/products/` | One image per product (`product.image` gives the path) |
 
-## Learn More
+## How routing works in the App Router
 
-To learn more about Next.js, take a look at the following resources:
+The folder a `page.js` sits in decides its URL:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/page.js                    ->  /
+app/products/page.js           ->  /products
+app/products/[slug]/page.js    ->  /products/jbl-flip-6-speaker
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Square brackets mean a **dynamic segment**: one file handles every product. You read the value from `params`:
 
-## Deploy on Vercel
+```js
+export default async function Page({ params }) {
+  const { slug } = await params; // in Next.js 15 and 16, params is a Promise
+}
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tasks
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Task 1: ProductCard component
+Create `components/ProductCard.js`. It receives one `product` as a prop and shows the image, category, name and price (use `formatKES`). If `product.stock === 0`, show "Out of stock". Wrap the whole card in a `<Link>` to `/products/{product.slug}`.
+
+### Task 2: Use it on the Home page
+In `app/page.js`, replace the `<ul>` with a `<div className="grid">` of `ProductCard`s for the featured products.
+
+### Task 3: The Products page
+Create `app/products/page.js` (URL: `/products`) that shows all 30 products in a grid using your `ProductCard`.
+
+### Task 4: The Product details page (dynamic route)
+Create `app/products/[slug]/page.js`. Read the slug from `params`, find the product with `getProductBySlug`, and show the image, name, brand, price, rating, stock, description and a "Back to products" link. Use the `.details` class.
+
+### Task 5: Handle products that do not exist
+Visit `/products/banana`. Fix it: call `notFound()` from `next/navigation` when there is no product, and create `app/not-found.js` with a friendly message and a link home.
+
+### Task 6: About page
+Create `app/about/page.js` and add an About link to the Navbar.
+
+## Stretch goals
+1. **Category pages:** `app/category/[name]/page.js` showing only that category (watch out for "Smart Home": use `encodeURIComponent` / `decodeURIComponent`).
+2. **Related products:** on the details page, show 3 other products from the same category.
+3. **Page titles:** add `generateMetadata` to the details page so the browser tab shows the product name.
+4. **Pre-render every product:** add `generateStaticParams` to the details page, run `npm run build` and look at the output.
+5. **Sort and filter:** read `searchParams` on `/products` to support `/products?sort=price-asc` and `/products?category=Audio`.

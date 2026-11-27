@@ -10,10 +10,12 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>
+      <body className="flex min-h-screen flex-col bg-gray-50 text-gray-900 antialiased">
         <Navbar />
-        <main className="container">{children}</main>
-        <footer className="footer">NairobiTech Store, a GOMYCODE class project</footer>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+        <footer className="border-t border-gray-200 py-6 text-center text-sm text-gray-500">
+          NairobiTech Store, a GOMYCODE class project
+        </footer>
       </body>
     </html>
   );
